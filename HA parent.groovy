@@ -552,7 +552,7 @@ def translateSensors(device_class, newVals, friendly, origin)
             unknown: [type: "Generic Component Unknown Sensor",                         event: [[name: "unknown", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} value is ${newVals[0]} ${newVals[1] ?: ''}"],[name: "attributes", value: newVals[2]]], namespace: "community"],
             occupancy: [type: "HADB Generic Component Occupancy Sensor",                event: [[name: "room", value: newVals[0], descriptionText:"${friendly} room is ${newVals[0]} "],[name: "distance", value: newVals[1], unit: "m", descriptionText:"${friendly} distance is ${newVals[1]} m"],[name: "attributes", value: newVals[2]]], namespace: "community"],                
             timestamp: [type: "Generic Component TimeStamp Sensor",                     event: [[name: "timestamp", value: newVals[0], descriptionText:"${friendly} time is ${newVals[0]}"]], namespace: "community"],
-			signal_strength: [type: "HADB Generic Component SignalStrength Sensor",     event: [[name: "rssi", value: newVals[0], descriptionText:"${friendly} signal strength is ${newVals[0]}"]], namespace: "community"],
+			signal_strength: [type: "HADB Generic Component Signal Strength Sensor",    event: [[name: "rssi", value: newVals[0], unit: newVals[1] ?: "dBm", descriptionText:"${friendly} signal strength is ${newVals[0]} ${newVals[1] ?: 'dBm'}"]], namespace: "community"],
             pm25: [type: "Generic Component pm25 Sensor",                               event: [[name: "pm25", value: newVals[0], unit: newVals[1] ?: "µg/m³", descriptionText:"${friendly} pm2.5 is ${newVals[0]} ${newVals[1] ?: 'µg/m³'}"]], namespace: "community"],
         ]
     if (!mapping[device_class]) device_class = "unknown"

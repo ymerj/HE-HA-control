@@ -243,7 +243,7 @@ def parse(String description) {
         newVals << newState?.state
         if (newVals[0] == "unknown")
             {
-            if (device_class == "signal_strength") newVals[0] = 100
+            if (device_class == "signal_strength") newVals[0] = 0
             else return
             }
         def mapping = null       

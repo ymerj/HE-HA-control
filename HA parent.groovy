@@ -232,7 +232,7 @@ def parse(String description) {
         response = new groovy.json.JsonSlurper().parseText(description)
         if (response.type != "event") return
         def newState = response?.event?.variables?.trigger?.to_state
-        if (newState?.state?.toLowerCase() == "unknown") return
+        // if (newState?.state?.toLowerCase() == "unknown") return
         def offline = (newState?.state?.toLowerCase() == "unavailable") ? true : false
         def origin = newState?.context?.user_id ? "digital" : "physical"
 	def newVals = []
@@ -241,6 +241,7 @@ def parse(String description) {
         def device_class = newState?.attributes?.device_class
         def friendly = newState?.attributes?.friendly_name
         newVals << newState?.state
+        if ((newVals[0] == "unknown") && (device_class == "signal_strength")) newvals[0] = 100 else return
         def mapping = null       
         if (logEnable) log.debug("parse: domain: ${domain}, device_class: ${device_class}, entity: ${entity}, newVals: ${newVals}, friendly: ${friendly}")
         switch (domain)

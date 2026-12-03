@@ -24,7 +24,7 @@ Change history:
 
 metadata
     {
-    definition(name: "HADB Generic Component SignalStrength Sensor", namespace: "community", author: "community", importUrl: "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentSignalStrengthSensor.groovy")
+    definition(name: "HADB Generic Component Signal Strength Sensor", namespace: "community", author: "community", importUrl: "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentSignalStrengthSensor.groovy")
         {
         capability "SignalStrength"
         capability "Refresh"

@@ -235,13 +235,17 @@ def parse(String description) {
         // if (newState?.state?.toLowerCase() == "unknown") return
         def offline = (newState?.state?.toLowerCase() == "unavailable") ? true : false
         def origin = newState?.context?.user_id ? "digital" : "physical"
-	def newVals = []
+        def newVals = []
         def entity = response?.event?.variables?.trigger?.entity_id        
         def domain = entity?.tokenize(".")?.getAt(0)
         def device_class = newState?.attributes?.device_class
         def friendly = newState?.attributes?.friendly_name
         newVals << newState?.state
-        if ((newVals[0] == "unknown") && (device_class == "signal_strength")) newvals[0] = 100 else return
+        if (newVals[0] == "unknown")
+            {
+            if (device_class == "signal_strength") newvals[0] = 100
+            else return
+            }
         def mapping = null       
         if (logEnable) log.debug("parse: domain: ${domain}, device_class: ${device_class}, entity: ${entity}, newVals: ${newVals}, friendly: ${friendly}")
         switch (domain)

@@ -112,7 +112,7 @@
 * 2.29   2026-08-13 Yves Mercier       Add support for lawn_mower entity.
 * 2.30   2026-08-20 Amithalp		   Fix button wrong value type causing replaceAll method error in control_panel
 * 2.31   2026-10-26 Yves mercier	   Add TTS to media player entity, minor adjustments to light entity
-* 2.32   2026-11-11 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
+* 2.32   2026-12-03 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
 *                   MichaelB		   Fix fan skipping case speed 0% as off                   
 */
 

@@ -112,6 +112,8 @@
 * 2.29   2026-08-13 Yves Mercier       Add support for lawn_mower entity.
 * 2.30   2026-08-20 Amithalp		   Fix button wrong value type causing replaceAll method error in control_panel
 * 2.31   2026-10-26 Yves mercier	   Add TTS to media player entity, minor adjustments to light entity
+* 2.32   2026-12-03 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
+*                   MichaelB		   Fix fan skipping case speed 0% as off                   
 */
 
 import groovy.json.JsonSlurper
@@ -230,15 +232,20 @@ def parse(String description) {
         response = new groovy.json.JsonSlurper().parseText(description)
         if (response.type != "event") return
         def newState = response?.event?.variables?.trigger?.to_state
-        if (newState?.state?.toLowerCase() == "unknown") return
+        // if (newState?.state?.toLowerCase() == "unknown") return
         def offline = (newState?.state?.toLowerCase() == "unavailable") ? true : false
         def origin = newState?.context?.user_id ? "digital" : "physical"
-	def newVals = []
+        def newVals = []
         def entity = response?.event?.variables?.trigger?.entity_id        
         def domain = entity?.tokenize(".")?.getAt(0)
         def device_class = newState?.attributes?.device_class
         def friendly = newState?.attributes?.friendly_name
         newVals << newState?.state
+        if (newVals[0] == "unknown")
+            {
+            if (device_class == "signal_strength") newVals[0] = 0
+            else return
+            }
         def mapping = null       
         if (logEnable) log.debug("parse: domain: ${domain}, device_class: ${device_class}, entity: ${entity}, newVals: ${newVals}, friendly: ${friendly}")
         switch (domain)
@@ -255,7 +262,7 @@ def parse(String description) {
                         }
                     }
                 def percentage = newState?.attributes?.percentage
-                if (percentage)
+                if (percentage != null)
                     {
                     switch (percentage.toInteger())
                         {
@@ -268,6 +275,7 @@ def parse(String description) {
                         default: if (logEnable) log.info("Invalid fan percentage received - ${percentage}")
                         }
                     }
+				if (newVals[0] == "off") speed = "off"
                 newVals += speed
                 newVals += percentage
                 mapping = translateDevices(domain, newVals, friendly, origin)
@@ -530,26 +538,27 @@ def translateSensors(device_class, newVals, friendly, origin)
 {
     def mapping =
         [
-            humidity: [type: "Generic Component Humidity Sensor",             event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
-            moisture: [type: "Generic Component Humidity Sensor",             event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
-            illuminance: [type: "Generic Component Illuminance Sensor",       event: [[name: "illuminance", value: newVals[0], unit: newVals[1] ?: "lx", descriptionText:"${friendly} illuminance is ${newVals[0]} ${newVals[1] ?: 'lx'}"]], namespace: "community"],
-            battery: [type: "Generic Component Battery",                      event: [[name: "battery", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} battery is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
-            power: [type: "Generic Component Power Meter",                    event: [[name: "power", value: newVals[0], unit: newVals[1] ?: "W", descriptionText:"${friendly} power is ${newVals[0]} ${newVals[1] ?: 'W'}"]]],
-            pressure: [type: "Generic Component Pressure Sensor",             event: [[name: "pressure", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} pressure is ${newVals[0]} ${newVals[1] ?: ''}"]], namespace: "community"],
-            carbon_dioxide: [type: "Generic Component Carbon Dioxide Sensor", event: [[name: "carbonDioxide", value: newVals[0], unit: newVals[1] ?: "ppm", descriptionText:"${friendly} carbon_dioxide is ${newVals[0]} ${newVals[1] ?: 'ppm'}"]], namespace: "community"],
+            humidity: [type: "Generic Component Humidity Sensor",                       event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
+            moisture: [type: "Generic Component Humidity Sensor",                       event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
+            illuminance: [type: "Generic Component Illuminance Sensor",                 event: [[name: "illuminance", value: newVals[0], unit: newVals[1] ?: "lx", descriptionText:"${friendly} illuminance is ${newVals[0]} ${newVals[1] ?: 'lx'}"]], namespace: "community"],
+            battery: [type: "Generic Component Battery",                                event: [[name: "battery", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} battery is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
+            power: [type: "Generic Component Power Meter",                              event: [[name: "power", value: newVals[0], unit: newVals[1] ?: "W", descriptionText:"${friendly} power is ${newVals[0]} ${newVals[1] ?: 'W'}"]]],
+            pressure: [type: "Generic Component Pressure Sensor",                       event: [[name: "pressure", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} pressure is ${newVals[0]} ${newVals[1] ?: ''}"]], namespace: "community"],
+            carbon_dioxide: [type: "Generic Component Carbon Dioxide Sensor",           event: [[name: "carbonDioxide", value: newVals[0], unit: newVals[1] ?: "ppm", descriptionText:"${friendly} carbon_dioxide is ${newVals[0]} ${newVals[1] ?: 'ppm'}"]], namespace: "community"],
             volatile_organic_compounds_parts: [type: "Generic Component Volatile Organic Compounds Sensor",
-                                                                              event: [[name: "voc", value: newVals[0], unit: newVals[1] ?: "ppb", descriptionText:"${friendly} volatile_organic_compounds_parts is ${newVals[0]} ${newVals[1] ?: 'ppb'}"]], namespace: "community"],
+                                                                                        event: [[name: "voc", value: newVals[0], unit: newVals[1] ?: "ppb", descriptionText:"${friendly} volatile_organic_compounds_parts is ${newVals[0]} ${newVals[1] ?: 'ppb'}"]], namespace: "community"],
             volatile_organic_compounds: [type: "Generic Component Volatile Organic Compounds Sensor",
-                                                                              event: [[name: "voc", value: newVals[0], unit: newVals[1] ?: "µg/m³", descriptionText:"${friendly} volatile_organic_compounds is ${newVals[0]} ${newVals[1] ?: 'µg/m³'}"]], namespace: "community"],
-            radon: [type: "Generic Component Radon Sensor",                   event: [[name: "radon", value: newVals[0], unit: newVals[1], descriptionText:"${friendly} radon is ${newVals[0]} ${newVals[1]}"]], namespace: "community"],
-            temperature: [type: "Generic Component Temperature Sensor",       event: [[name: "temperature", value: newVals[0], unit: newVals[1] ?: "°", descriptionText:"${friendly} temperature is ${newVals[0]} ${newVals[1] ?: '°'}"]]],
-            voltage: [type: "Generic Component Voltage Sensor",               event: [[name: "voltage", value: newVals[0], unit: newVals[1] ?: "V", descriptionText:"${friendly} voltage is ${newVals[0]} ${newVals[1] ?: 'V'}"]]],
-            energy: [type: "Generic Component Energy Meter",                  event: [[name: "energy", value: newVals[0], unit: newVals[1] ?: "kWh", descriptionText:"${friendly} energy is ${newVals[0]} ${newVals[1] ?: 'kWh'}"]]],
-            current: [type: "HADB Generic Component Current Meter",           event: [[name: "amperage", value: newVals[0], unit: newVals[1] ?: "A", descriptionText:"${friendly} current is ${newVals[0]} ${newVals[1] ?: 'A'}"]], namespace: "community"],
-            unknown: [type: "Generic Component Unknown Sensor",               event: [[name: "unknown", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} value is ${newVals[0]} ${newVals[1] ?: ''}"],[name: "attributes", value: newVals[2]]], namespace: "community"],
-            occupancy: [type: "HADB Generic Component Occupancy Sensor",      event: [[name: "room", value: newVals[0], descriptionText:"${friendly} room is ${newVals[0]} "],[name: "distance", value: newVals[1], unit: "m", descriptionText:"${friendly} distance is ${newVals[1]} m"],[name: "attributes", value: newVals[2]]], namespace: "community"],                
-            timestamp: [type: "Generic Component TimeStamp Sensor",           event: [[name: "timestamp", value: newVals[0], descriptionText:"${friendly} time is ${newVals[0]}"]], namespace: "community"],
-            pm25: [type: "Generic Component pm25 Sensor",                     event: [[name: "pm25", value: newVals[0], unit: newVals[1] ?: "µg/m³", descriptionText:"${friendly} pm2.5 is ${newVals[0]} ${newVals[1] ?: 'µg/m³'}"]], namespace: "community"],
+                                                                                        event: [[name: "voc", value: newVals[0], unit: newVals[1] ?: "µg/m³", descriptionText:"${friendly} volatile_organic_compounds is ${newVals[0]} ${newVals[1] ?: 'µg/m³'}"]], namespace: "community"],
+            radon: [type: "Generic Component Radon Sensor",                             event: [[name: "radon", value: newVals[0], unit: newVals[1], descriptionText:"${friendly} radon is ${newVals[0]} ${newVals[1]}"]], namespace: "community"],
+            temperature: [type: "Generic Component Temperature Sensor",                 event: [[name: "temperature", value: newVals[0], unit: newVals[1] ?: "°", descriptionText:"${friendly} temperature is ${newVals[0]} ${newVals[1] ?: '°'}"]]],
+            voltage: [type: "Generic Component Voltage Sensor",                         event: [[name: "voltage", value: newVals[0], unit: newVals[1] ?: "V", descriptionText:"${friendly} voltage is ${newVals[0]} ${newVals[1] ?: 'V'}"]]],
+            energy: [type: "Generic Component Energy Meter",                            event: [[name: "energy", value: newVals[0], unit: newVals[1] ?: "kWh", descriptionText:"${friendly} energy is ${newVals[0]} ${newVals[1] ?: 'kWh'}"]]],
+            current: [type: "HADB Generic Component Current Meter",                     event: [[name: "amperage", value: newVals[0], unit: newVals[1] ?: "A", descriptionText:"${friendly} current is ${newVals[0]} ${newVals[1] ?: 'A'}"]], namespace: "community"],
+            unknown: [type: "Generic Component Unknown Sensor",                         event: [[name: "unknown", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} value is ${newVals[0]} ${newVals[1] ?: ''}"],[name: "attributes", value: newVals[2]]], namespace: "community"],
+            occupancy: [type: "HADB Generic Component Occupancy Sensor",                event: [[name: "room", value: newVals[0], descriptionText:"${friendly} room is ${newVals[0]} "],[name: "distance", value: newVals[1], unit: "m", descriptionText:"${friendly} distance is ${newVals[1]} m"],[name: "attributes", value: newVals[2]]], namespace: "community"],                
+            timestamp: [type: "Generic Component TimeStamp Sensor",                     event: [[name: "timestamp", value: newVals[0], descriptionText:"${friendly} time is ${newVals[0]}"]], namespace: "community"],
+			signal_strength: [type: "HADB Generic Component Signal Strength Sensor",    event: [[name: "rssi", value: newVals[0], unit: newVals[1] ?: "dBm", descriptionText:"${friendly} signal strength is ${newVals[0]} ${newVals[1] ?: 'dBm'}"]], namespace: "community"],
+            pm25: [type: "Generic Component pm25 Sensor",                               event: [[name: "pm25", value: newVals[0], unit: newVals[1] ?: "µg/m³", descriptionText:"${friendly} pm2.5 is ${newVals[0]} ${newVals[1] ?: 'µg/m³'}"]], namespace: "community"],
         ]
     if (!mapping[device_class]) device_class = "unknown"
     return mapping[device_class]
@@ -1072,12 +1081,12 @@ void componentNextTrack(ch) {
 
 void componentShuffle(ch, value) {
     if (logEnable) log.info("received shuffle from ${ch.label}")
-    executeCommand(ch, "suffle_set", [suffle: value])
+    executeCommand(ch, "set_shuffle", [shuffle: value])
 }
 
 void componentRepeat(ch, value) {
     if (logEnable) log.info("received repeat from ${ch.label}")
-    executeCommand(ch, "repeat_set", [repeat: value])
+    executeCommand(ch, "set_repeat", [repeat: value])
 }
 
 void componentRestoreTrack(ch, trackUri) {

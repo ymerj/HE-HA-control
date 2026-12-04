@@ -113,7 +113,8 @@
 * 2.30   2026-08-20 Amithalp		   Fix button wrong value type causing replaceAll method error in control_panel
 * 2.31   2026-10-26 Yves mercier	   Add TTS to media player entity, minor adjustments to light entity
 * 2.32   2026-12-03 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
-*                   MichaelB		   Fix fan skipping case speed 0% as off                   
+*                   MichaelB		   Fix fan skipping case speed 0% as off  
+* 2.33   2026_12-04 Dan Ogorchock      Add option to use "heat_cool" instead of "auto" for thermostat mode
 */
 
 import groovy.json.JsonSlurper
@@ -140,6 +141,7 @@ metadata {
         input ("secure", "bool", title: "Require secure connection (https)", defaultValue: false)
         input ("logEnable", "bool", title: "Enable debug logging", defaultValue: true)
         input ("txtEnable", "bool", title: "Enable description text logging", defaultValue: true)
+        input ("useHeat_Cool", "bool", title: "Send 'heat_cool' instead of 'auto' for automatic Thermostat Mode", defaultValue: false)
     }
 }
 
@@ -390,6 +392,7 @@ def parse(String description) {
             
             case "climate":
                 def thermostat_mode = newState?.state
+                if (thermostat_mode == "heat_cool") { if (useHeat_Cool == false) device.updateSetting("useHeat_Cool", true) }
                 def current_temperature = newState?.attributes?.current_temperature
                 def maxHumidity = newState?.attributes?.max_humidity
                 def minHumidity = newState?.attributes?.min_humidity
@@ -864,6 +867,7 @@ def componentPlaySound(ch, tone, duration, volume) {
 
 def componentSetThermostatMode(ch, thermostatmode) {
     if (logEnable) log.info("received setThermostatMode request from ${ch.label}")
+    if (thermostatmode == "auto") thermostatmode = useHeat_Cool ? "heat_cool" : thermostatmode
     executeCommand(ch, "set_hvac_mode", [hvac_mode: thermostatmode])
 }
 

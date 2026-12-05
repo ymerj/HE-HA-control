@@ -26,6 +26,7 @@ Change history:
 2.14 - Yves Mercier - Add support for humidity setting
 2.16 - basilisk487  - Filter out setCoolingSetpoint/setHeatingSetpoint calls that are the opposite of current thermostat mode.
 2.20 - Yves Mercier - Add option to translate HE auto thermostat mode to HA heat_cool
+2.22 - Dan Ogorchock- Small tweak to the "auto()" command to properly handle 'heat_cool' vs 'auto' feature from v2.20
 
 */
 
@@ -139,7 +140,7 @@ def setHumidity(humiditySetpoint) {
 }
 
 void auto() {
-    parent?.componentAuto(this.device)
+    setThermostatMode("auto")
 }
 
 void cool() {

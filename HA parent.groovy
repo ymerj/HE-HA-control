@@ -113,7 +113,8 @@
 * 2.30   2026-08-20 Amithalp		   Fix button wrong value type causing replaceAll method error in control_panel
 * 2.31   2026-10-26 Yves mercier	   Add TTS to media player entity, minor adjustments to light entity
 * 2.32   2026-12-03 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
-*                   MichaelB		   Fix fan skipping case speed 0% as off                   
+*                   MichaelB		   Fix fan skipping case speed 0% as off
+* 2.33   2026-12-04 Dan Ogorchock      Fix to allow built-in 'Generic Component Thermostat" driver to work properly with 'heat_cool' instead of 'auto' HA thermostat mode
 */
 
 import groovy.json.JsonSlurper
@@ -864,6 +865,7 @@ def componentPlaySound(ch, tone, duration, volume) {
 
 def componentSetThermostatMode(ch, thermostatmode) {
     if (logEnable) log.info("received setThermostatMode request from ${ch.label}")
+    if (thermostatmode == "auto") thermostatmode = (ch.currentValue("supportedThermostatModes").contains("heat_cool") && !ch.currentValue("supportedThermostatModes").contains("auto")) ? "heat_cool" : "auto"
     executeCommand(ch, "set_hvac_mode", [hvac_mode: thermostatmode])
 }
 

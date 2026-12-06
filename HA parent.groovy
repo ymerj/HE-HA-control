@@ -233,8 +233,7 @@ def parse(String description) {
         response = new groovy.json.JsonSlurper().parseText(description)
         if (response.type != "event") return
         def newState = response?.event?.variables?.trigger?.to_state
-        // if (newState?.state?.toLowerCase() == "unknown") return
-        def offline = (newState?.state?.toLowerCase() == "unavailable") ? true : false
+        def health = (newState?.state?.toLowerCase() == "unavailable") ? "offline" : newState?.state?.toLowerCase()
         def origin = newState?.context?.user_id ? "digital" : "physical"
         def newVals = []
         def entity = response?.event?.variables?.trigger?.entity_id        
@@ -242,11 +241,6 @@ def parse(String description) {
         def device_class = newState?.attributes?.device_class
         def friendly = newState?.attributes?.friendly_name
         newVals << newState?.state
-        if (newVals[0] == "unknown")
-            {
-            if (device_class == "signal_strength") newVals[0] = 0
-            else return
-            }
         def mapping = null       
         if (logEnable) log.debug("parse: domain: ${domain}, device_class: ${device_class}, entity: ${entity}, newVals: ${newVals}, friendly: ${friendly}")
         switch (domain)
@@ -631,7 +625,7 @@ def updateChildDevice(mapping, entity, friendly, offline) {
         return
     }
     else {
-        if (offline) mapping.event = [[name: "healthStatus", value: "offline", descriptionText:"${friendly} is offline"]]
+        if (health in ["offline", "unknown"]) mapping.event = [[name: "healthStatus", value: health, descriptionText:"${friendly} is ${health}"]]
         else mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
         ch.parse(mapping.event)
     }

@@ -233,7 +233,7 @@ def parse(String description) {
         response = new groovy.json.JsonSlurper().parseText(description)
         if (response.type != "event") return
         def newState = response?.event?.variables?.trigger?.to_state
-        def health = (newState?.state?.toLowerCase() == "unavailable") ? "offline" : newState?.state?.toLowerCase()
+        def health = (newState?.state?.toLowerCase() != "unavailable") ?: "offline"
         def origin = newState?.context?.user_id ? "digital" : "physical"
         def newVals = []
         def entity = response?.event?.variables?.trigger?.entity_id        

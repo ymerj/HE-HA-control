@@ -115,7 +115,7 @@
 * 2.32   2026-12-03 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
 *                   MichaelB		   Fix fan skipping case speed 0% as off
 * 2.33   2026-12-04 Dan Ogorchock      Fix to allow built-in 'Generic Component Thermostat" driver to work properly with 'heat_cool' instead of 'auto' HA thermostat mode
-* 2.34   2026-12-10 Yves Mercier       Passes unknown state to healthStatus
+* 2.34   2026-12-10 Yves Mercier       Passes unknown state to healthStatus. Add generic component sensors
 */
 
 import groovy.json.JsonSlurper
@@ -534,11 +534,11 @@ def translateSensors(device_class, newVals, friendly, origin)
 {
     def mapping =
         [
-            humidity: [type: "Generic Component Humidity Sensor",                       event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
-            moisture: [type: "Generic Component Humidity Sensor",                       event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
+            humidity: [type: "HADB Generic Component Humidity Sensor",                  event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
+            moisture: [type: "HADB Generic Component Humidity Sensor",                  event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
             illuminance: [type: "Generic Component Illuminance Sensor",                 event: [[name: "illuminance", value: newVals[0], unit: newVals[1] ?: "lx", descriptionText:"${friendly} illuminance is ${newVals[0]} ${newVals[1] ?: 'lx'}"]], namespace: "community"],
             battery: [type: "Generic Component Battery",                                event: [[name: "battery", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} battery is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
-            power: [type: "Generic Component Power Meter",                              event: [[name: "power", value: newVals[0], unit: newVals[1] ?: "W", descriptionText:"${friendly} power is ${newVals[0]} ${newVals[1] ?: 'W'}"]]],
+            power: [type: "HADB Generic Component Power Meter",                         event: [[name: "power", value: newVals[0], unit: newVals[1] ?: "W", descriptionText:"${friendly} power is ${newVals[0]} ${newVals[1] ?: 'W'}"]], namespace: "community"],
             pressure: [type: "Generic Component Pressure Sensor",                       event: [[name: "pressure", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} pressure is ${newVals[0]} ${newVals[1] ?: ''}"]], namespace: "community"],
             carbon_dioxide: [type: "Generic Component Carbon Dioxide Sensor",           event: [[name: "carbonDioxide", value: newVals[0], unit: newVals[1] ?: "ppm", descriptionText:"${friendly} carbon_dioxide is ${newVals[0]} ${newVals[1] ?: 'ppm'}"]], namespace: "community"],
             volatile_organic_compounds_parts: [type: "Generic Component Volatile Organic Compounds Sensor",
@@ -546,9 +546,9 @@ def translateSensors(device_class, newVals, friendly, origin)
             volatile_organic_compounds: [type: "Generic Component Volatile Organic Compounds Sensor",
                                                                                         event: [[name: "voc", value: newVals[0], unit: newVals[1] ?: "µg/m³", descriptionText:"${friendly} volatile_organic_compounds is ${newVals[0]} ${newVals[1] ?: 'µg/m³'}"]], namespace: "community"],
             radon: [type: "Generic Component Radon Sensor",                             event: [[name: "radon", value: newVals[0], unit: newVals[1], descriptionText:"${friendly} radon is ${newVals[0]} ${newVals[1]}"]], namespace: "community"],
-            temperature: [type: "Generic Component Temperature Sensor",                 event: [[name: "temperature", value: newVals[0], unit: newVals[1] ?: "°", descriptionText:"${friendly} temperature is ${newVals[0]} ${newVals[1] ?: '°'}"]]],
-            voltage: [type: "Generic Component Voltage Sensor",                         event: [[name: "voltage", value: newVals[0], unit: newVals[1] ?: "V", descriptionText:"${friendly} voltage is ${newVals[0]} ${newVals[1] ?: 'V'}"]]],
-            energy: [type: "Generic Component Energy Meter",                            event: [[name: "energy", value: newVals[0], unit: newVals[1] ?: "kWh", descriptionText:"${friendly} energy is ${newVals[0]} ${newVals[1] ?: 'kWh'}"]]],
+            temperature: [type: "HADB Generic Component Temperature Sensor",            event: [[name: "temperature", value: newVals[0], unit: newVals[1] ?: "°", descriptionText:"${friendly} temperature is ${newVals[0]} ${newVals[1] ?: '°'}"]], namespace: "community"],
+            voltage: [type: "HADB Generic Component Voltage Sensor",                    event: [[name: "voltage", value: newVals[0], unit: newVals[1] ?: "V", descriptionText:"${friendly} voltage is ${newVals[0]} ${newVals[1] ?: 'V'}"]], namespace: "community"],
+            energy: [type: "HADB Generic Component Energy Meter",                       event: [[name: "energy", value: newVals[0], unit: newVals[1] ?: "kWh", descriptionText:"${friendly} energy is ${newVals[0]} ${newVals[1] ?: 'kWh'}"]], namespace: "community"],
             current: [type: "HADB Generic Component Current Meter",                     event: [[name: "amperage", value: newVals[0], unit: newVals[1] ?: "A", descriptionText:"${friendly} current is ${newVals[0]} ${newVals[1] ?: 'A'}"]], namespace: "community"],
             unknown: [type: "Generic Component Unknown Sensor",                         event: [[name: "unknown", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} value is ${newVals[0]} ${newVals[1] ?: ''}"],[name: "attributes", value: newVals[2]]], namespace: "community"],
             occupancy: [type: "HADB Generic Component Occupancy Sensor",                event: [[name: "room", value: newVals[0], descriptionText:"${friendly} room is ${newVals[0]} "],[name: "distance", value: newVals[1], unit: "m", descriptionText:"${friendly} distance is ${newVals[1]} m"],[name: "attributes", value: newVals[2]]], namespace: "community"],                

@@ -233,7 +233,6 @@ def parse(String description) {
         response = new groovy.json.JsonSlurper().parseText(description)
         if (response.type != "event") return
         def newState = response?.event?.variables?.trigger?.to_state
-        def health = (newState?.state?.toLowerCase() != "unavailable") ?: "offline"
         def origin = newState?.context?.user_id ? "digital" : "physical"
         def newVals = []
         def entity = response?.event?.variables?.trigger?.entity_id        
@@ -241,6 +240,7 @@ def parse(String description) {
         def device_class = newState?.attributes?.device_class
         def friendly = newState?.attributes?.friendly_name
         newVals << newState?.state
+        def health = newVals[0]
         def mapping = null       
         if (logEnable) log.debug("parse: domain: ${domain}, device_class: ${device_class}, entity: ${entity}, newVals: ${newVals}, friendly: ${friendly}")
         switch (domain)
@@ -496,7 +496,7 @@ def parse(String description) {
         if (mapping)
             {
             mapping.event.removeAll{ it.value == null }
-            updateChildDevice(mapping, entity, friendly, offline)
+            updateChildDevice(mapping, entity, friendly, health)
             }
         return
     }  
@@ -618,14 +618,14 @@ def translateLight(device_class, newVals, friendly, origin)
     return mapping[device_class]
 }
    
-def updateChildDevice(mapping, entity, friendly, offline) {
+def updateChildDevice(mapping, entity, friendly, health) {
     def ch = createChild(mapping.type, entity, friendly, mapping.namespace)
     if (!ch) {
         log.warn("Child type: ${mapping.type} not created for entity: ${entity}")
         return
     }
     else {
-        if (health in ["offline", "unknown"]) mapping.event = [[name: "healthStatus", value: health, descriptionText:"${friendly} is ${health}"]]
+        if (health in ["unavailable", "unknown"]) mapping.event = [[name: "healthStatus", value: health == "unknown" ? health : "offline", descriptionText:"${friendly} is ${health == 'unknown' ? health : 'offline'}"]]
         else mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
         ch.parse(mapping.event)
     }

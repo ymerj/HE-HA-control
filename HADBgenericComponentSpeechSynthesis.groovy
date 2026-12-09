@@ -18,7 +18,8 @@ limitations under the License.
 
 Change history:
 
-2.24 - Yves mercier - initial version
+2.24   - Yves mercier - initial version
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -28,12 +29,14 @@ metadata
         {
         capability "Actuator"
         capability "Speech Synthesis"
+        capability "Health Check"
         }
     preferences
         {
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
         input name: "engine", type:"string", title: "HA TTS engine", required: true, defaultValue: "tts.google_translate_en_com"
         }
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     }
 
 void updated()

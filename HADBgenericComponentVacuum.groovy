@@ -18,7 +18,8 @@ limitations under the License.
 
 Change history:
 
-2.10 - Yves Mercier - initial version
+2.10   - Yves Mercier - initial version
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -45,7 +46,7 @@ metadata
     attribute "vacuum", "string"
     attribute "speed", "string"
     attribute "fanSpeedList", "enum"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     }
 
 void updated()

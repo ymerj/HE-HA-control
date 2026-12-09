@@ -24,6 +24,7 @@ Change history:
 2.16 - Yves Mercier - compensate for restrictions imposed by ezdashboard
 2.31 - Yves Mercier - Add TTS
 2.32 - Yves mercier - Fix values for shuffle and repeat
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -49,7 +50,7 @@ metadata
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
         input name: "engine", type:"string", title: "HA TTS engine", required: true, defaultValue: "tts.google_translate_en_com"
     }
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "shuffle", "bool"
     attribute "repeat", "enum", ["off", "all", "one"]
     attribute "mediaType", "string"

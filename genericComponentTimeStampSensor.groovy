@@ -17,6 +17,7 @@ limitations under the License.
 -------------------------------------------
 
 Change history:
+
 0.1.51 - Yves Mercier - initial version
 0.1.52 - Yves Mercier - added button and health capability
 0.1.59 - Yves Mercier - Change healthStatus handling

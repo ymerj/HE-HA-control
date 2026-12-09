@@ -21,6 +21,7 @@ Change history:
 0.1.58 - Yves Mercier - initial version
 0.1.59 - Yves Mercier - Change healthStatus handling
 0.1.63 - Yves Mercier - Added Actuator capability
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -42,7 +43,7 @@ metadata
     attribute "minimum", "number"
     attribute "maximum", "number"
     attribute "step", "number"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
 }
 
 void updated() {

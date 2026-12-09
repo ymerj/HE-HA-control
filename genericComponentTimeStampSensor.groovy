@@ -14,6 +14,8 @@ Change history:
 0.1.51 - Yves Mercier - initial version
 0.1.52 - Yves Mercier - added button and health capability
 0.1.59 - Yves Mercier - Change healthStatus handling
+2.34   - Yves Mercier - Passes unknown state to healthStatus
+
 */
 
 metadata
@@ -31,7 +33,7 @@ metadata
     }
     attribute "timestamp", "string"
     attribute "date", "string"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
 }
 
 void updated() {

@@ -20,7 +20,7 @@ Change history:
 
 2.8    - Yves Mercier  - initial version
 2.9    - ritchierich   - Added a distanceThreshold input and code to control how often events are logged
-2.34   - Yves Mercier - Passes unknown state to healthStatus
+2.34   - Yves Mercier  - Passes unknown state to healthStatus
 
 */
 

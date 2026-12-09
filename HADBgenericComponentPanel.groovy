@@ -18,7 +18,8 @@ limitations under the License.
 
 Change history:
 
-2.28 - Yves Mercier - initial version
+2.28   - Yves Mercier - initial version
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -39,7 +40,7 @@ metadata
     preferences {
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
     }
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
 }
 
 void updated() {

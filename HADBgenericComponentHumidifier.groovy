@@ -14,6 +14,7 @@ Change history:
 2.6  - Yves Mercier - initial version
 2.12 - Yves Mercier - add mode by name
 2.14 - Yves Mercier - fix typo, add range check
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -36,7 +37,7 @@ metadata
     command "setMode", [[name: "mode", type: "STRING", description: "Mode"]]
     command "setHumidity", [[name: "target", type: "NUMBER", description: "Target humidity"]]
 
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "supportedModes", "string"
     attribute "humidifierMode", "string"
     attribute "maxHumidity", "number"

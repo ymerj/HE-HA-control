@@ -41,6 +41,7 @@ metadata
     attribute "valueStr", "string"
     attribute "unit", "string"
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -64,7 +65,7 @@ void parse(List<Map> description) {
             sendEvent(name: "valueStr", value: it.value)
             sendEvent(name: "unit", value: it.unit ?: "none")
         }
-        if (it.name in ["healthStatus"]) {
+        if (it.name in ["healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

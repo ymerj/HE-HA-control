@@ -18,7 +18,7 @@ limitations under the License.
 
 Change history:
 
-2.27 - Yves Mercier - initial version
+2.27   - Yves Mercier - initial version
 2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */

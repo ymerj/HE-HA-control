@@ -256,6 +256,41 @@
       "namespace": "community",
       "location": "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentSignalStrengthSensor.groovy",
       "required": true
+    },
+    {
+      "id": "d31cc626-0afe-4ad5-a512-f5782358bfa5",
+      "name": "HADB Generic Component Voltage Sensor",
+      "namespace": "community",
+      "location": "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentVoltageSensor.groovy",
+      "required": true
+    },
+    {
+      "id": "d31cc626-0afe-4ad5-a512-f5782358bfa6",
+      "name": "HADB Generic Component Temperature Sensor",
+      "namespace": "community",
+      "location": "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentTemperatureSensor.groovy",
+      "required": true
+    },
+    {
+      "id": "d31cc626-0afe-4ad5-a512-f5782358bfa7",
+      "name": "HADB Generic Component Power Meter",
+      "namespace": "community",
+      "location": "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentPowerMeter.groovy",
+      "required": true
+    },
+    {
+      "id": "d31cc626-0afe-4ad5-a512-f5782358bfa8",
+      "name": "HADB Generic Component Humidity Sensor",
+      "namespace": "community",
+      "location": "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentHumiditySensor.groovy",
+      "required": true
+    },
+    {
+      "id": "d31cc626-0afe-4ad5-a512-f5782358bfa9",
+      "name": "HADB Generic Component Energy Meter",
+      "namespace": "community",
+      "location": "https://raw.githubusercontent.com/ymerj/HE-HA-control/main/HADBgenericComponentEnergyMeter.groovy",
+      "required": true
     }
   ],
   "apps": [

@@ -619,13 +619,16 @@ def translateLight(device_class, newVals, friendly, origin)
     return mapping[device_class]
 }
    
-def updateChildDevice(mapping, entity, friendly, health) {
+def updateChildDevice(mapping, entity, friendly, health)
+    {
     def ch = createChild(mapping.type, entity, friendly, mapping.namespace)
-    if (!ch) {
+    if (!ch)
+        {
         log.warn("Child type: ${mapping.type} not created for entity: ${entity}")
         return
-    }
-    else {
+        }
+    else
+        {
         if (health in ["unavailable", "unknown"])
             {
             mapping.event = [[name: "healthStatus", value: health == "unknown" ? health : "offline", descriptionText:"${friendly} is ${health == 'unknown' ? health : 'offline'}"]]
@@ -634,10 +637,10 @@ def updateChildDevice(mapping, entity, friendly, health) {
             {
             mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
             }
-		mapping.event += [name: "rawState", value: health, descriptionText:"${friendly} raw state is ${health}"]
+        mapping.event += [name: "rawState", value: health, descriptionText:"${friendly} raw state is ${health}"]
         ch.parse(mapping.event)
+        }
     }
-}
 
 def createChild(deviceType, entity, friendly, namespace = null) {
     def ch = getChildDevice("${device.id}-${entity}")

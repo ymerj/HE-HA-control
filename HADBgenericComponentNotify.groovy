@@ -19,6 +19,7 @@ limitations under the License.
 Change history:
 
 2.26 - Yves Mercier, jlv - initial version
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -31,7 +32,7 @@ metadata
         capability "Refresh"
         capability "Health Check"
 
-        attribute "healthStatus", "enum", ["offline", "online"]
+        attribute "healthStatus", "enum", ["offline", "online", "unknown"]
         attribute "timestamp", "string"
 
         command "deviceNotification", [[name: "message*", type: "STRING"], [name: "title", type: "STRING"]]

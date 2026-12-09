@@ -13,6 +13,7 @@ limitations under the License.
 Change history:
 2.7    - Yves Mercier - initial version
 2.15   - Yves Mercier - refactored to reflect breaking changes
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 */
 
 metadata
@@ -33,7 +34,7 @@ metadata
     attribute "timestamp", "string"
     attribute "eventType", "string"
     attribute "eventList", "enum"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
 }
 
 void updated() {

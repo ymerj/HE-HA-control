@@ -23,6 +23,7 @@ Change history:
 0.1.56 - Yves Mercier - Refactored to handle null units
 0.1.59 - Yves Mercier - Change healthStatus handling
 2.9    - ritchierich  - Passes all attributes
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -39,7 +40,7 @@ metadata
     attribute "value", "number"
     attribute "valueStr", "string"
     attribute "unit", "string"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
 }
 
 void updated() {

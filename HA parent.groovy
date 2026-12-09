@@ -626,8 +626,14 @@ def updateChildDevice(mapping, entity, friendly, health) {
         return
     }
     else {
-        if (health in ["unavailable", "unknown"]) mapping.event = [[name: "healthStatus", value: health == "unknown" ? health : "offline", descriptionText:"${friendly} is ${health == 'unknown' ? health : 'offline'}"]]
-        else mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
+        if (health in ["unavailable", "unknown"])
+            {
+            mapping.event = [[name: "healthStatus", value: health == "unknown" ? health : "offline", descriptionText:"${friendly} is ${health == 'unknown' ? health : 'offline'}"]]
+            }
+        else
+            {
+            mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
+            }
 		mapping.event += [name: "rawState", value: health, descriptionText:"${friendly} raw state is ${health}"]
         ch.parse(mapping.event)
     }

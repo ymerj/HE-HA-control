@@ -44,6 +44,7 @@ metadata
     attribute "maximum", "number"
     attribute "step", "number"
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -64,7 +65,7 @@ void parse(List<Map> description) {
         if (it.name in ["number"]){
             sendEvent(name: "unit", value: it.unit ?: "none")
         }
-        if (it.name in ["number", "minimum", "maximum", "step", "healthStatus"]) {
+        if (it.name in ["number", "minimum", "maximum", "step", "healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

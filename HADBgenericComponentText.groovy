@@ -60,7 +60,7 @@ void parse(List<Map> description)
     {
     description.each
         {
-        if (it.name in ["variable", "healthStatus"])
+        if (it.name in ["variable", "healthStatus", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

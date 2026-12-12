@@ -60,6 +60,7 @@ metadata
     attribute "rawStatus", "string"
    // attribute "appName", "string"
    // attribute "appID", "string"
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -77,7 +78,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 
 void parse(List<Map> description) {
     description.each {
-        if (it.name in ["status", "rawStatus", "healthStatus", "switch", "volume", "mute", "mediaInputSource", "supportedInputs", "sourceList", "trackData", "mediaType", "duration", "position", "trackDescription"]) {
+        if (it.name in ["status", "rawStatus", "healthStatus", "switch", "volume", "mute", "mediaInputSource", "supportedInputs", "sourceList", "trackData", "mediaType", "duration", "position", "trackDescription", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

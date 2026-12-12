@@ -43,6 +43,7 @@ metadata
     attribute "maxHumidity", "number"
     attribute "minHumidity", "number"
     attribute "targetHumidity", "number"
+    attribute "rawState", "string"
     }
 
 void updated() {
@@ -60,7 +61,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 
 void parse(List<Map> description) {
     description.each {
-        if (it.name in ["switch", "humidifierMode", "supportedModes", "healthStatus", "maxHumidity", "minHumidity", "humidity", "targetHumidity"]) {
+        if (it.name in ["switch", "humidifierMode", "supportedModes", "healthStatus", "maxHumidity", "minHumidity", "humidity", "targetHumidity", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

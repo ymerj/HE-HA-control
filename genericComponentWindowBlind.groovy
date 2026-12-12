@@ -48,6 +48,7 @@ metadata
     }
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "windowShade", "enum", ["opening", "partially open", "closed", "open", "closing", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -65,7 +66,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 
 void parse(List<Map> description) {   
     description.each {
-        if (it.name in ["position", "windowBlind", "windowShade", "tilt", "healthStatus"]) {
+        if (it.name in ["position", "windowBlind", "windowShade", "tilt", "healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

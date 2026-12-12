@@ -33,6 +33,7 @@ metadata
     }
     preferences {
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
+        input name: "noDecimal", type: "bool", title: "Remove Decimal", defaultValue: false
     }
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "rawState", "string"
@@ -51,14 +52,23 @@ void installed() {
 
 void parse(String description) { log.warn "parse(String description) not implemented" }
 
-void parse(List<Map> description) {
-    description.each {
-        if (it.name in ["temperature", "healthStatus", "rawState"]) {
+void parse(List<Map> description)
+    {
+    description.each
+        {
+        if (it.name in ["temperature"])
+            {
+            if (txtEnable) log.info it.descriptionText
+            if (noDecimal) it.value = it.value.toDouble().round()
+            sendEvent(it)
+            }
+        if (it.name in ["healthStatus", "rawState"])
+            {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
+            }
         }
     }
-}
 
 void refresh() {
     parent?.componentRefresh(this.device)

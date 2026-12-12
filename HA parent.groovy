@@ -640,7 +640,7 @@ def updateChildDevice(mapping, entity, friendly, health)
                     {
                     case "Offline": mapping.event = [[name: "healthStatus", value: "offline", descriptionText:"${friendly} is offline"]]; break
                     case "As is": mapping.event = [[name: "healthStatus", value: "unknown", descriptionText:"${friendly} is unknown"]]; break
-                    case "Ignore": return; break
+                    default: return
                     }
             default:
                 mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]

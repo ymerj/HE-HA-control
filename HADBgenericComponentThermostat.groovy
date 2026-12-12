@@ -62,6 +62,7 @@ metadata
     attribute "maxHumidity", "number"
     attribute "minHumidity", "number"
     attribute "humiditySetpoint", "number"
+    attribute "rawState", "string"
 }
 
 void installed() {
@@ -84,7 +85,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 void parse(List<Map> description) {
     description.each
         {
-        if (it.name in ["temperature", "thermostatOperatingState", "thermostatFanMode", "thermostatSetpoint", "coolingSetpoint", "heatingSetpoint", "supportedThermostatFanModes", "supportedPresets", "currentPreset", "healthStatus", "maxHumidity", "minHumidity", "humidity", "humiditySetpoint"])
+        if (it.name in ["temperature", "thermostatOperatingState", "thermostatFanMode", "thermostatSetpoint", "coolingSetpoint", "heatingSetpoint", "supportedThermostatFanModes", "supportedPresets", "currentPreset", "healthStatus", "maxHumidity", "minHumidity", "humidity", "humiditySetpoint", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

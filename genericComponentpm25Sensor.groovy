@@ -37,6 +37,7 @@ metadata
         }
     attribute "pm25", "number"
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
     }
 
 void updated()
@@ -58,7 +59,7 @@ void parse(List<Map> description)
     {
     description.each
         {
-        if (it.name in ["pm25", "healthStatus"])
+        if (it.name in ["pm25", "healthStatus", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

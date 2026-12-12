@@ -36,6 +36,7 @@ metadata
         }
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "tonesList", "string"
+    attribute "rawState", "string"
     }
 
 void updated()
@@ -57,7 +58,7 @@ void parse(List description)
     {
     description.each
         {
-        if (it.name in ["switch", "status", "soundEffects", "healthStatus"])
+        if (it.name in ["switch", "status", "soundEffects", "healthStatus", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

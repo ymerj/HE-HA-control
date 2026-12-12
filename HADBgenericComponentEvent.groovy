@@ -35,6 +35,7 @@ metadata
     attribute "eventType", "string"
     attribute "eventList", "enum"
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {

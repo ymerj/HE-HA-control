@@ -37,6 +37,7 @@ metadata
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
     }
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -54,7 +55,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 
 void parse(List<Map> description) {
     description.each {
-        if (it.name in ["presence", "healthStatus"]) {
+        if (it.name in ["presence", "healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

@@ -18,8 +18,8 @@ limitations under the License.
 
 Change history:
 
-0.1  - ritchierich  - initial version
-2.16 - Yves mercier - compensate for restrictions imposed by ezdashboard
+0.1    - ritchierich  - initial version
+2.16   - Yves mercier - compensate for restrictions imposed by ezdashboard
 2.34   - Yves Mercier - Passes unknown state to healthStatus
 */
 

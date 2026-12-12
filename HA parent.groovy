@@ -115,7 +115,7 @@
 * 2.32   2026-12-03 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
 *                   MichaelB		   Fix fan skipping case speed 0% as off
 * 2.33   2026-12-04 Dan Ogorchock      Fix to allow built-in 'Generic Component Thermostat" driver to work properly with 'heat_cool' instead of 'auto' HA thermostat mode
-* 2.34   2026-12-10 Yves Mercier       Passes unknown state to healthStatus. Add generic component sensors
+* 2.34   2026-12-10 Yves Mercier       Add option to passes unknown state to healthStatus. Add generic component sensors
 */
 
 import groovy.json.JsonSlurper

@@ -37,6 +37,7 @@ metadata
         input name: "engine", type:"string", title: "HA TTS engine", required: true, defaultValue: "tts.google_translate_en_com"
         }
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
     }
 
 void updated()

@@ -40,6 +40,7 @@ metadata
     attribute "date", "boolean"
     attribute "time", "boolean"
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -57,7 +58,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 
 void parse(List<Map> description) {
     description.each {
-        if (it.name in ["dateTime", "date", "time", "healthStatus"]) {
+        if (it.name in ["dateTime", "date", "time", "healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

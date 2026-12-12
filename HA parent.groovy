@@ -140,6 +140,7 @@ metadata {
         input ("port", "text", title: "Port", description: "HomeAssistant Port Number", required: true, defaultValue: "8123")
         input ("token", "text", title: "Token", description: "HomeAssistant Long-Lived Access Token", required: true)
         input ("secure", "bool", title: "Require secure connection (https)", defaultValue: false)
+        input ("hsHandling", "enum", title: "Handling of unknown state", options: ["Ignore", "Offline", "As is"], defaultValue: "Ignore")
         input ("logEnable", "bool", title: "Enable debug logging", defaultValue: true)
         input ("txtEnable", "bool", title: "Enable description text logging", defaultValue: true)
     }
@@ -629,13 +630,17 @@ def updateChildDevice(mapping, entity, friendly, health)
         }
     else
         {
-        if (health in ["unavailable", "unknown"])
+        switch (health)
             {
-            mapping.event = [[name: "healthStatus", value: health == "unknown" ? health : "offline", descriptionText:"${friendly} is ${health == 'unknown' ? health : 'offline'}"]]
-            }
-        else
-            {
-            mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
+            case "unavailable":
+                mapping.event = [[name: "healthStatus", value: "offline", descriptionText:"${friendly} is offline"]]
+                break
+            case "unknown":
+                if (hsHandling == "Offline") mapping.event = [[name: "healthStatus", value: "offline", descriptionText:"${friendly} is offline"]]
+                if (hsHandling == "As is") mapping.event = [[name: "healthStatus", value: "unknown", descriptionText:"${friendly} is unknown"]]
+                break
+            default:
+                mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
             }
         mapping.event += [name: "rawState", value: health, descriptionText:"${friendly} raw state is ${health}"]
         ch.parse(mapping.event)

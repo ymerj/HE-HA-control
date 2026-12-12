@@ -39,6 +39,7 @@ metadata
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
     }
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -63,7 +64,7 @@ void parse(List<Map> description) {
             // note: any status other than "closed" will be treated as "open". 
             sendEvent(name: "contact", value: (it.value == "closed") ? "closed" : "open")
         }
-        if (it.name in ["healthStatus"]) {
+        if (it.name in ["healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

@@ -41,6 +41,7 @@ metadata
     attribute "timestamp", "string"
     attribute "date", "string"
     attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -66,7 +67,7 @@ void parse(List<Map> description) {
             sendEvent(it)
             if (pushRequired) scheduleFutureBtnPush(it.value)
         }
-        if (it.name in ["healthStatus"]) {
+        if (it.name in ["healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

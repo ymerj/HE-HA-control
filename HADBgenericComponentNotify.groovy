@@ -34,6 +34,7 @@ metadata
 
         attribute "healthStatus", "enum", ["offline", "online", "unknown"]
         attribute "timestamp", "string"
+        attribute "rawState", "string"
 
         command "deviceNotification", [[name: "message*", type: "STRING"], [name: "title", type: "STRING"]]
         }
@@ -63,7 +64,7 @@ void parse(List<Map> description)
     {
     description.each
         {
-        if (it.name in ["timestamp", "healthStatus"])
+        if (it.name in ["timestamp", "healthStatus", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

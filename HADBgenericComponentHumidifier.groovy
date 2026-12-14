@@ -14,6 +14,7 @@ Change history:
 2.6  - Yves Mercier - initial version
 2.12 - Yves Mercier - add mode by name
 2.14 - Yves Mercier - fix typo, add range check
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -36,12 +37,13 @@ metadata
     command "setMode", [[name: "mode", type: "STRING", description: "Mode"]]
     command "setHumidity", [[name: "target", type: "NUMBER", description: "Target humidity"]]
 
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "supportedModes", "string"
     attribute "humidifierMode", "string"
     attribute "maxHumidity", "number"
     attribute "minHumidity", "number"
     attribute "targetHumidity", "number"
+    attribute "rawState", "string"
     }
 
 void updated() {
@@ -59,7 +61,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 
 void parse(List<Map> description) {
     description.each {
-        if (it.name in ["switch", "humidifierMode", "supportedModes", "healthStatus", "maxHumidity", "minHumidity", "humidity", "targetHumidity"]) {
+        if (it.name in ["switch", "humidifierMode", "supportedModes", "healthStatus", "maxHumidity", "minHumidity", "humidity", "targetHumidity", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

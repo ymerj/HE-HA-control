@@ -18,7 +18,8 @@ limitations under the License.
 
 Change history:
 
-2.32 - Yves Mercier - initial version
+2.32   - Yves Mercier - initial version
+2.34   - Yves Mercier - Passes unknown state to healthStatus.
 
 */
 
@@ -34,7 +35,8 @@ metadata
         {
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
         }
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
     }
 
 void updated()
@@ -56,7 +58,7 @@ void parse(List<Map> description)
     {
     description.each
         {
-        if (it.name in ["rssi", "healthStatus"])
+        if (it.name in ["rssi", "healthStatus", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

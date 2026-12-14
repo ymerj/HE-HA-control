@@ -1,19 +1,28 @@
 /*
+
 Copyright 2023
+
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
+
     http://www.apache.org/licenses/LICENSE-2.0
+    
 Unless required by applicable law or agreed to in writing, software
 distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
 -------------------------------------------
+
 Change history:
+
 0.1.51 - Yves Mercier - initial version
 0.1.52 - Yves Mercier - added button and health capability
 0.1.59 - Yves Mercier - Change healthStatus handling
+2.34   - Yves Mercier - Passes unknown state to healthStatus
+
 */
 
 metadata
@@ -31,7 +40,8 @@ metadata
     }
     attribute "timestamp", "string"
     attribute "date", "string"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -57,7 +67,7 @@ void parse(List<Map> description) {
             sendEvent(it)
             if (pushRequired) scheduleFutureBtnPush(it.value)
         }
-        if (it.name in ["healthStatus"]) {
+        if (it.name in ["healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

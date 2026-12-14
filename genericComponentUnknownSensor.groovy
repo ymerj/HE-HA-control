@@ -23,6 +23,7 @@ Change history:
 0.1.56 - Yves Mercier - Refactored to handle null units
 0.1.59 - Yves Mercier - Change healthStatus handling
 2.9    - ritchierich  - Passes all attributes
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -39,7 +40,8 @@ metadata
     attribute "value", "number"
     attribute "valueStr", "string"
     attribute "unit", "string"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -63,7 +65,7 @@ void parse(List<Map> description) {
             sendEvent(name: "valueStr", value: it.value)
             sendEvent(name: "unit", value: it.unit ?: "none")
         }
-        if (it.name in ["healthStatus"]) {
+        if (it.name in ["healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

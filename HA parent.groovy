@@ -115,6 +115,7 @@
 * 2.32   2026-12-03 Yves Mercier	   Fix mixup for shuffle and repeat in media player, add support for signal strength entity
 *                   MichaelB		   Fix fan skipping case speed 0% as off
 * 2.33   2026-12-04 Dan Ogorchock      Fix to allow built-in 'Generic Component Thermostat" driver to work properly with 'heat_cool' instead of 'auto' HA thermostat mode
+* 2.34   2026-12-10 Yves Mercier       Add option to passes unknown state to healthStatus. Add generic component sensors
 */
 
 import groovy.json.JsonSlurper
@@ -139,6 +140,7 @@ metadata {
         input ("port", "text", title: "Port", description: "HomeAssistant Port Number", required: true, defaultValue: "8123")
         input ("token", "text", title: "Token", description: "HomeAssistant Long-Lived Access Token", required: true)
         input ("secure", "bool", title: "Require secure connection (https)", defaultValue: false)
+        input ("hsHandling", "enum", title: "Handling of unknown state", options: ["Ignore", "Offline", "As is"], defaultValue: "Ignore")
         input ("logEnable", "bool", title: "Enable debug logging", defaultValue: true)
         input ("txtEnable", "bool", title: "Enable description text logging", defaultValue: true)
     }
@@ -233,8 +235,6 @@ def parse(String description) {
         response = new groovy.json.JsonSlurper().parseText(description)
         if (response.type != "event") return
         def newState = response?.event?.variables?.trigger?.to_state
-        // if (newState?.state?.toLowerCase() == "unknown") return
-        def offline = (newState?.state?.toLowerCase() == "unavailable") ? true : false
         def origin = newState?.context?.user_id ? "digital" : "physical"
         def newVals = []
         def entity = response?.event?.variables?.trigger?.entity_id        
@@ -242,11 +242,7 @@ def parse(String description) {
         def device_class = newState?.attributes?.device_class
         def friendly = newState?.attributes?.friendly_name
         newVals << newState?.state
-        if (newVals[0] == "unknown")
-            {
-            if (device_class == "signal_strength") newVals[0] = 0
-            else return
-            }
+        def health = newVals[0]
         def mapping = null       
         if (logEnable) log.debug("parse: domain: ${domain}, device_class: ${device_class}, entity: ${entity}, newVals: ${newVals}, friendly: ${friendly}")
         switch (domain)
@@ -502,7 +498,7 @@ def parse(String description) {
         if (mapping)
             {
             mapping.event.removeAll{ it.value == null }
-            updateChildDevice(mapping, entity, friendly, offline)
+            updateChildDevice(mapping, entity, friendly, health)
             }
         return
     }  
@@ -539,11 +535,11 @@ def translateSensors(device_class, newVals, friendly, origin)
 {
     def mapping =
         [
-            humidity: [type: "Generic Component Humidity Sensor",                       event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
-            moisture: [type: "Generic Component Humidity Sensor",                       event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]]],
+            humidity: [type: "HADB Generic Component Humidity Sensor",                  event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
+            moisture: [type: "HADB Generic Component Humidity Sensor",                  event: [[name: "humidity", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} humidity is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
             illuminance: [type: "Generic Component Illuminance Sensor",                 event: [[name: "illuminance", value: newVals[0], unit: newVals[1] ?: "lx", descriptionText:"${friendly} illuminance is ${newVals[0]} ${newVals[1] ?: 'lx'}"]], namespace: "community"],
             battery: [type: "Generic Component Battery",                                event: [[name: "battery", value: newVals[0], unit: newVals[1] ?: "%", descriptionText:"${friendly} battery is ${newVals[0]} ${newVals[1] ?: '%'}"]], namespace: "community"],
-            power: [type: "Generic Component Power Meter",                              event: [[name: "power", value: newVals[0], unit: newVals[1] ?: "W", descriptionText:"${friendly} power is ${newVals[0]} ${newVals[1] ?: 'W'}"]]],
+            power: [type: "HADB Generic Component Power Meter",                         event: [[name: "power", value: newVals[0], unit: newVals[1] ?: "W", descriptionText:"${friendly} power is ${newVals[0]} ${newVals[1] ?: 'W'}"]], namespace: "community"],
             pressure: [type: "Generic Component Pressure Sensor",                       event: [[name: "pressure", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} pressure is ${newVals[0]} ${newVals[1] ?: ''}"]], namespace: "community"],
             carbon_dioxide: [type: "Generic Component Carbon Dioxide Sensor",           event: [[name: "carbonDioxide", value: newVals[0], unit: newVals[1] ?: "ppm", descriptionText:"${friendly} carbon_dioxide is ${newVals[0]} ${newVals[1] ?: 'ppm'}"]], namespace: "community"],
             volatile_organic_compounds_parts: [type: "Generic Component Volatile Organic Compounds Sensor",
@@ -551,9 +547,9 @@ def translateSensors(device_class, newVals, friendly, origin)
             volatile_organic_compounds: [type: "Generic Component Volatile Organic Compounds Sensor",
                                                                                         event: [[name: "voc", value: newVals[0], unit: newVals[1] ?: "µg/m³", descriptionText:"${friendly} volatile_organic_compounds is ${newVals[0]} ${newVals[1] ?: 'µg/m³'}"]], namespace: "community"],
             radon: [type: "Generic Component Radon Sensor",                             event: [[name: "radon", value: newVals[0], unit: newVals[1], descriptionText:"${friendly} radon is ${newVals[0]} ${newVals[1]}"]], namespace: "community"],
-            temperature: [type: "Generic Component Temperature Sensor",                 event: [[name: "temperature", value: newVals[0], unit: newVals[1] ?: "°", descriptionText:"${friendly} temperature is ${newVals[0]} ${newVals[1] ?: '°'}"]]],
-            voltage: [type: "Generic Component Voltage Sensor",                         event: [[name: "voltage", value: newVals[0], unit: newVals[1] ?: "V", descriptionText:"${friendly} voltage is ${newVals[0]} ${newVals[1] ?: 'V'}"]]],
-            energy: [type: "Generic Component Energy Meter",                            event: [[name: "energy", value: newVals[0], unit: newVals[1] ?: "kWh", descriptionText:"${friendly} energy is ${newVals[0]} ${newVals[1] ?: 'kWh'}"]]],
+            temperature: [type: "HADB Generic Component Temperature Sensor",            event: [[name: "temperature", value: newVals[0], unit: newVals[1] ?: "°", descriptionText:"${friendly} temperature is ${newVals[0]} ${newVals[1] ?: '°'}"]], namespace: "community"],
+            voltage: [type: "HADB Generic Component Voltage Sensor",                    event: [[name: "voltage", value: newVals[0], unit: newVals[1] ?: "V", descriptionText:"${friendly} voltage is ${newVals[0]} ${newVals[1] ?: 'V'}"]], namespace: "community"],
+            energy: [type: "HADB Generic Component Energy Meter",                       event: [[name: "energy", value: newVals[0], unit: newVals[1] ?: "kWh", descriptionText:"${friendly} energy is ${newVals[0]} ${newVals[1] ?: 'kWh'}"]], namespace: "community"],
             current: [type: "HADB Generic Component Current Meter",                     event: [[name: "amperage", value: newVals[0], unit: newVals[1] ?: "A", descriptionText:"${friendly} current is ${newVals[0]} ${newVals[1] ?: 'A'}"]], namespace: "community"],
             unknown: [type: "Generic Component Unknown Sensor",                         event: [[name: "unknown", value: newVals[0], unit: newVals[1] ?: "", descriptionText:"${friendly} value is ${newVals[0]} ${newVals[1] ?: ''}"],[name: "attributes", value: newVals[2]]], namespace: "community"],
             occupancy: [type: "HADB Generic Component Occupancy Sensor",                event: [[name: "room", value: newVals[0], descriptionText:"${friendly} room is ${newVals[0]} "],[name: "distance", value: newVals[1], unit: "m", descriptionText:"${friendly} distance is ${newVals[1]} m"],[name: "attributes", value: newVals[2]]], namespace: "community"],                
@@ -624,18 +620,36 @@ def translateLight(device_class, newVals, friendly, origin)
     return mapping[device_class]
 }
    
-def updateChildDevice(mapping, entity, friendly, offline) {
+def updateChildDevice(mapping, entity, friendly, health)
+    {
     def ch = createChild(mapping.type, entity, friendly, mapping.namespace)
-    if (!ch) {
+    if (!ch)
+        {
         log.warn("Child type: ${mapping.type} not created for entity: ${entity}")
         return
-    }
-    else {
-        if (offline) mapping.event = [[name: "healthStatus", value: "offline", descriptionText:"${friendly} is offline"]]
-        else mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
+        }
+    else
+        {
+        switch (health)
+            {
+            case "unavailable":
+                mapping.event = [[name: "healthStatus", value: "offline", descriptionText:"${friendly} is offline"]]
+                break
+            case "unknown":
+                switch (hsHandling)
+                    {
+                    case "Offline": mapping.event = [[name: "healthStatus", value: "offline", descriptionText:"${friendly} is offline"]]; break
+                    case "As is": mapping.event = [[name: "healthStatus", value: "unknown", descriptionText:"${friendly} is unknown"]]; break
+                    default: return 
+                    }
+                 break  
+            default:
+                mapping.event += [name: "healthStatus", value: "online", descriptionText:"${friendly} is online"]
+            }
+        mapping.event += [name: "rawState", value: health, descriptionText:"${friendly} raw state is ${health}"]
         ch.parse(mapping.event)
+        }
     }
-}
 
 def createChild(deviceType, entity, friendly, namespace = null) {
     def ch = getChildDevice("${device.id}-${entity}")

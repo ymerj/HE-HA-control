@@ -27,6 +27,7 @@ Change history:
 2.16 - basilisk487  - Filter out setCoolingSetpoint/setHeatingSetpoint calls that are the opposite of current thermostat mode.
 2.20 - Yves Mercier - Add option to translate HE auto thermostat mode to HA heat_cool
 2.33 - Dan Ogorchock- Small tweak to the "auto()" command to properly handle 'heat_cool' vs 'auto' feature from v2.20
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -53,7 +54,7 @@ metadata
     command "setHumidity", [[name: "humiditySetpoint", type: "NUMBER", description: "Humidity setpoint"]]
     command "setThermostatMode", [[ name: "thermostatMode*", type: "ENUM", constraints: [ "off", "heat", "cool", "heat_cool", "auto", "dry", "fan_only" ], description: "Thermostat mode to set" ]]
 
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "supportedThermostatFanModes", "JSON_OBJECT"
     attribute "supportedThermostatModes", "JSON_OBJECT"
     attribute "supportedPresets", "string"
@@ -61,6 +62,7 @@ metadata
     attribute "maxHumidity", "number"
     attribute "minHumidity", "number"
     attribute "humiditySetpoint", "number"
+    attribute "rawState", "string"
 }
 
 void installed() {
@@ -83,7 +85,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 void parse(List<Map> description) {
     description.each
         {
-        if (it.name in ["temperature", "thermostatOperatingState", "thermostatFanMode", "thermostatSetpoint", "coolingSetpoint", "heatingSetpoint", "supportedThermostatFanModes", "supportedPresets", "currentPreset", "healthStatus", "maxHumidity", "minHumidity", "humidity", "humiditySetpoint"])
+        if (it.name in ["temperature", "thermostatOperatingState", "thermostatFanMode", "thermostatSetpoint", "coolingSetpoint", "heatingSetpoint", "supportedThermostatFanModes", "supportedPresets", "currentPreset", "healthStatus", "maxHumidity", "minHumidity", "humidity", "humiditySetpoint", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

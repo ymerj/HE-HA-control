@@ -20,6 +20,7 @@ Change history:
 
 0.1.55 - Yves Mercier - initial version
 0.1.59 - Yves Mercier - Change healthStatus handling
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -35,7 +36,8 @@ metadata
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
         }
     attribute "pm25", "number"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
     }
 
 void updated()
@@ -57,7 +59,7 @@ void parse(List<Map> description)
     {
     description.each
         {
-        if (it.name in ["pm25", "healthStatus"])
+        if (it.name in ["pm25", "healthStatus", "rawState"])
             {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)

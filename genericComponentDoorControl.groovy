@@ -23,6 +23,7 @@ Change history:
 0.1.52 - Yves Mercier - Add health check capability
 0.1.59 - Yves Mercier - Change healthStatus handling
 2.2    - Yves Mercier - Modified from garage door to use with door type entities
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 
 */
 
@@ -38,7 +39,8 @@ metadata
     preferences {
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
     }
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -63,7 +65,7 @@ void parse(List<Map> description) {
             // note: any status other than "closed" will be treated as "open". 
             sendEvent(name: "contact", value: (it.value == "closed") ? "closed" : "open")
         }
-        if (it.name in ["healthStatus"]) {
+        if (it.name in ["healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

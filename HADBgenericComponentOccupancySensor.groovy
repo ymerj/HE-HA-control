@@ -20,6 +20,7 @@ Change history:
 
 2.8    - Yves Mercier  - initial version
 2.9    - ritchierich   - Added a distanceThreshold input and code to control how often events are logged
+2.34   - Yves Mercier  - Passes unknown state to healthStatus
 
 */
 
@@ -53,7 +54,8 @@ metadata
     }
     attribute "distance", "number"
     attribute "room", "string"
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -79,7 +81,7 @@ void parse(List<Map> description) {
             sendEvent(name: "presence", value: presence, descriptionText: descriptionText)
             if (txtEnable) log.info descriptionText
         }
-        if (it.name in ["healthStatus"]) {
+        if (it.name in ["healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }

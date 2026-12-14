@@ -18,8 +18,9 @@ limitations under the License.
 
 Change history:
 
-0.1  - ritchierich  - initial version
-2.16 - Yves mercier - compensate for restrictions imposed by ezdashboard
+0.1    - ritchierich  - initial version
+2.16   - Yves mercier - compensate for restrictions imposed by ezdashboard
+2.34   - Yves Mercier - Passes unknown state to healthStatus
 */
 
 metadata
@@ -33,8 +34,9 @@ metadata
     preferences {
         input name: "txtEnable", type: "bool", title: "Enable descriptionText logging", defaultValue: true
     }
-    attribute "healthStatus", "enum", ["offline", "online"]
+    attribute "healthStatus", "enum", ["offline", "online", "unknown"]
     attribute "rawStatus", "string"
+    attribute "rawState", "string"
 }
 
 void updated() {
@@ -52,7 +54,7 @@ void parse(String description) { log.warn "parse(String description) not impleme
 
 void parse(List<Map> description) {
     description.each {
-        if (it.name in ["lock", "rawStatus", "healthStatus"]) {
+        if (it.name in ["lock", "rawStatus", "healthStatus", "rawState"]) {
             if (txtEnable) log.info it.descriptionText
             sendEvent(it)
         }
